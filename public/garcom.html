@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Garcom">
+  <meta name="theme-color" content="#40916c">
+  <link rel="manifest" href="/manifest-garcom.json">
+  <link rel="apple-touch-icon" href="/icon-garcom.png">
+  <title>KDS — Garcom</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg:           #081c0f;
+      --surface:      #122a1a;
+      --surface2:     #1e3d28;
+      --border:       #2a5238;
+      --primary:      #52b788;
+      --primary-dark: #40916c;
+      --primary-dim:  #2d6a4f;
+      --text:         #f0faf4;
+      --muted:        #8fbc9f;
+      --danger:       #e05252;
+      --active-bg:    #d8f3dc;
+      --active-text:  #1b4332;
+      --viagem-bg:    #ff9f1c;
+      --viagem-text:  #1a0800;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--primary-dim);
+      padding: 10px 16px 8px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,.5);
+    }
+    header h1 { font-size: 1rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    #statusConexao {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    #statusConexao.ok   { background: rgba(82,183,136,.25); color: var(--primary); }
+    #statusConexao.erro { background: rgba(224, 82, 82,.25); color: #ff8080; }
+
+    /* ── Nome ── */
+    .bloco-nome { padding: 14px 14px 0; }
+    .bloco-nome label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    #nomeCliente {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      outline: none;
+    }
+    #nomeCliente:focus { border-color: var(--primary); }
+    #nomeCliente::placeholder { color: var(--muted); font-weight: 400; }
+
+    /* ── Botões adicionar ── */
+    .btns-add {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px 14px;
+    }
+    .btn-add {
+      padding: 22px 10px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform .1s;
+    }
+    .btn-add:active { transform: scale(.95); }
+    .btn-inteiro { background: var(--primary); color: #071a0e; }
+    .btn-metade  { background: var(--surface2); color: var(--text); border: 2px solid var(--primary); }
+
+    /* ── Lista de hambúrgueres ── */
+    #listaHamburgueres { padding: 0 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    .msg-vazia {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 0 10px;
+      font-size: .9rem;
+    }
+
+    .card-h {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .card-h-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface2);
+    }
+    .badge-porcao {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--primary);
+      letter-spacing: .5px;
+    }
+    .badge-num { font-size: .75rem; color: var(--muted); flex: 1; }
+    .btn-del {
+      width: 30px; height: 30px;
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 8px 10px 10px;
+    }
+    .btn-tog {
+      padding: 11px 6px;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .12s;
+    }
+    .btn-tog.on {
+      background: var(--active-bg);
+      color: var(--active-text);
+      border-color: var(--primary);
+      font-weight: 900;
+    }
+
+    /* ── Viagem ── */
+    .bloco-viagem { padding: 12px 14px 0; }
+    #btnViagem {
+      width: 100%;
+      padding: 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: transparent;
+      border: 3px solid var(--viagem-bg);
+      border-radius: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    #btnViagem.on { background: var(--viagem-bg); color: var(--viagem-text); }
+
+    /* ── Rodapé fixo ── */
+    .rodape {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding: 10px 14px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+    #btnEnviar {
+      width: 100%;
+      padding: 17px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: var(--primary);
+      color: #071a0e;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform .1s;
+    }
+    #btnEnviar:active { transform: scale(.97); }
+    #btnEnviar:disabled { background: var(--surface2); color: var(--muted); cursor: default; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      top: 62px; left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: var(--primary);
+      color: #071a0e;
+      padding: 10px 22px;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: .95rem;
+      opacity: 0;
+      transition: opacity .25s, transform .25s;
+      pointer-events: none;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Garcom — Novo Pedido</h1>
+  <span id="statusConexao" class="erro">Conectando...</span>
+</header>
+
+<div class="bloco-nome">
+  <label for="nomeCliente">Nome do Cliente</label>
+  <input type="text" id="nomeCliente" placeholder="Ex: Joao" autocomplete="off" autocorrect="off"
+         spellcheck="false" maxlength="30" inputmode="text">
+</div>
+
+<div class="btns-add">
+  <button class="btn-add btn-inteiro" onclick="adicionarHamburguer('INTEIRO')">+ INTEIRO</button>
+  <button class="btn-add btn-metade"  onclick="adicionarHamburguer('METADE')">+ METADE</button>
+</div>
+
+<div id="listaHamburgueres">
+  <div class="msg-vazia">Nenhum hamburguer adicionado</div>
+</div>
+
+<div class="bloco-viagem">
+  <button id="btnViagem" onclick="toggleViagem()">+ PARA VIAGEM</button>
+</div>
+
+<div class="rodape">
+  <button id="btnEnviar" onclick="enviarPedido()" disabled>ENVIAR PEDIDO</button>
+</div>
+
+<div id="toast">Pedido enviado!</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  // ── Estado local ─────────────────────────────────────────────────────────────
+  let hamburgueres = [];
+  let paraViagem   = false;
+  let proxId       = 0;
+
+  // ── Socket.io ─────────────────────────────────────────────────────────────────
+  const socket = io();
+
+  socket.on('connect', () => {
+    const el = document.getElementById('statusConexao');
+    el.textContent = 'Conectado';
+    el.className = 'ok';
+  });
+  socket.on('disconnect', () => {
+    const el = document.getElementById('statusConexao');
+    el.textContent = 'Sem conexao';
+    el.className = 'erro';
+  });
+  socket.on('erro', d => alert(d.mensagem));
+
+  // ── Funções principais ────────────────────────────────────────────────────────
+
+  function adicionarHamburguer(porcao) {
+    hamburgueres.push({
+      id: ++proxId,
+      porcao,
+      sem_bacon:       false,
+      sem_pasta:       false,
+      sem_cebola:      false,
+      cortado_ao_meio: false
+    });
+    renderizarLista();
+  }
+
+  function removerHamburguer(id) {
+    hamburgueres = hamburgueres.filter(h => h.id !== id);
+    renderizarLista();
+  }
+
+  // Alterna uma customizacao sem re-renderizar a lista inteira
+  function toggleCustom(id, campo) {
+    const h = hamburgueres.find(h => h.id === id);
+    if (!h) return;
+    h[campo] = !h[campo];
+    const btn = document.querySelector(`.btn-tog[data-id="${id}"][data-campo="${campo}"]`);
+    if (btn) btn.classList.toggle('on', h[campo]);
+  }
+
+  function toggleViagem() {
+    paraViagem = !paraViagem;
+    document.getElementById('btnViagem').classList.toggle('on', paraViagem);
+    document.getElementById('btnViagem').textContent = paraViagem ? 'PARA VIAGEM (ativo)' : '+ PARA VIAGEM';
+  }
+
+  function renderizarLista() {
+    const container = document.getElementById('listaHamburgueres');
+    const btnEnviar = document.getElementById('btnEnviar');
+
+    if (hamburgueres.length === 0) {
+      container.innerHTML = '<div class="msg-vazia">Nenhum hamburguer adicionado</div>';
+      btnEnviar.disabled = true;
+      return;
+    }
+
+    btnEnviar.disabled = false;
+    container.innerHTML = '';
+
+    hamburgueres.forEach((h, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card-h';
+      card.innerHTML = `
+        <div class="card-h-header">
+          <span class="badge-porcao">${h.porcao}</span>
+          <span class="badge-num">#${idx + 1}</span>
+          <button class="btn-del" onclick="removerHamburguer(${h.id})">&#x2715;</button>
+        </div>
+        <div class="toggles">
+          <button class="btn-tog ${h.sem_bacon       ? 'on' : ''}" data-id="${h.id}" data-campo="sem_bacon"       onclick="toggleCustom(${h.id},'sem_bacon')">SEM BACON</button>
+          <button class="btn-tog ${h.sem_pasta       ? 'on' : ''}" data-id="${h.id}" data-campo="sem_pasta"       onclick="toggleCustom(${h.id},'sem_pasta')">SEM PASTA</button>
+          <button class="btn-tog ${h.sem_cebola      ? 'on' : ''}" data-id="${h.id}" data-campo="sem_cebola"      onclick="toggleCustom(${h.id},'sem_cebola')">SEM CEBOLA</button>
+          <button class="btn-tog ${h.cortado_ao_meio ? 'on' : ''}" data-id="${h.id}" data-campo="cortado_ao_meio" onclick="toggleCustom(${h.id},'cortado_ao_meio')">CORTADO AO MEIO</button>
+        </div>`;
+      container.appendChild(card);
+    });
+  }
+
+  function enviarPedido() {
+    if (hamburgueres.length === 0) return;
+
+    const btnEnviar = document.getElementById('btnEnviar');
+    btnEnviar.disabled = true;
+    btnEnviar.textContent = 'Enviando...';
+
+    socket.emit('novo_pedido', {
+      nome:        document.getElementById('nomeCliente').value.trim() || 'Sem nome',
+      para_viagem: paraViagem,
+      hamburgueres: hamburgueres.map(h => ({
+        porcao:          h.porcao,
+        sem_bacon:       h.sem_bacon,
+        sem_pasta:       h.sem_pasta,
+        sem_cebola:      h.sem_cebola,
+        cortado_ao_meio: h.cortado_ao_meio
+      }))
+    });
+
+    // Resetar
+    hamburgueres = [];
+    paraViagem   = false;
+    document.getElementById('nomeCliente').value = '';
+    document.getElementById('btnViagem').classList.remove('on');
+    document.getElementById('btnViagem').textContent = '+ PARA VIAGEM';
+    renderizarLista();
+
+    btnEnviar.textContent = 'ENVIAR PEDIDO';
+    mostrarToast('Pedido enviado!');
+    document.getElementById('nomeCliente').focus();
+  }
+
+  function mostrarToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Enter no campo de nome envia se houver hamburgueres
+  document.getElementById('nomeCliente').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && hamburgueres.length > 0) { e.preventDefault(); enviarPedido(); }
+  });
+
+  renderizarLista();
+</script>
+</body>
+</html>

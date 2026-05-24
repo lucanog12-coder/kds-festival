@@ -1,0 +1,4 @@
+node_modules/
+data/estado.json
+data/estado.tmp.json
+*.log

@@ -1,0 +1,13 @@
+{
+  "name": "KDS — Cozinha",
+  "short_name": "Cozinha",
+  "description": "Kitchen Display System",
+  "start_url": "/tablet.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#080d18",
+  "theme_color": "#1a56a0",
+  "icons": [
+    { "src": "/icon-tablet.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}

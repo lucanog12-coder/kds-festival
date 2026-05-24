@@ -1,0 +1,13 @@
+{
+  "name": "KDS — Relatorio",
+  "short_name": "Relatorio",
+  "description": "Acompanhamento em tempo real",
+  "start_url": "/relatorio.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e0820",
+  "theme_color": "#6428b4",
+  "icons": [
+    { "src": "/icon-relatorio.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}

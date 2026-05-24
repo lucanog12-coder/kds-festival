@@ -1,0 +1,16 @@
+{
+  "name": "kds-festival",
+  "version": "1.0.0",
+  "description": "Kitchen Display System para festival de comida",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2"
+  }
+}

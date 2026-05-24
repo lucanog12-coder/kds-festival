@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Relatorio">
+  <meta name="theme-color" content="#6428b4">
+  <link rel="manifest" href="/manifest-relatorio.json">
+  <link rel="apple-touch-icon" href="/icon-relatorio.png">
+  <title>KDS — Relatorio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0e0820;
+      --surface: #1a1035;
+      --surface2:#25184a;
+      --border:  #352560;
+      --primary: #a855f7;
+      --light:   #c084fc;
+      --text:    #f5f0ff;
+      --muted:   #9080bb;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #0e0820;
+      padding: 12px 18px 10px;
+      text-align: center;
+      border-bottom: 2px solid var(--primary);
+    }
+    header h1 { font-size: 1rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--light); }
+    #statusConexao {
+      display: inline-block; margin-top: 5px;
+      font-size: .68rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 20px;
+    }
+    #statusConexao.ok   { background: rgba(168,85,247,.2); color: var(--light); }
+    #statusConexao.erro { background: rgba(230,57,70,.2);  color: #ff7070; }
+
+    /* ── Seções ── */
+    .secao-titulo {
+      padding: 16px 16px 6px;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 0 14px;
+    }
+
+    .card-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 14px;
+      text-align: center;
+    }
+    .card-stat.largo {
+      grid-column: span 2;
+      background: var(--surface2);
+      border-color: var(--primary);
+    }
+    .card-stat.viagem {
+      grid-column: span 2;
+      background: rgba(255,159,28,.1);
+      border-color: #ff9f1c;
+    }
+
+    .numero {
+      font-size: 4rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--light);
+      font-variant-numeric: tabular-nums;
+      transition: transform .2s;
+    }
+    .card-stat.largo .numero {
+      font-size: 5.5rem;
+      color: #fff;
+    }
+    .card-stat.viagem .numero { color: #ffb347; font-size: 3.5rem; }
+
+    .numero.pulsar { transform: scale(1.12); }
+
+    .rotulo {
+      margin-top: 8px;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .card-stat.largo  .rotulo { color: var(--light); }
+    .card-stat.viagem .rotulo { color: #ff9f1c; }
+
+    #ultimaAtt {
+      text-align: center;
+      color: var(--muted);
+      font-size: .72rem;
+      padding: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Relatorio em Tempo Real</h1>
+  <span id="statusConexao" class="erro">Conectando...</span>
+</header>
+
+<div class="secao-titulo">Hamburgueres Vendidos</div>
+
+<div class="grid">
+  <div class="card-stat">
+    <div class="numero" id="numInteiros">0</div>
+    <div class="rotulo">Inteiros</div>
+  </div>
+  <div class="card-stat">
+    <div class="numero" id="numMetades">0</div>
+    <div class="rotulo">Metades</div>
+  </div>
+  <div class="card-stat largo">
+    <div class="numero" id="numTotal">0</div>
+    <div class="rotulo">Total de Hamburgueres</div>
+  </div>
+</div>
+
+<div class="secao-titulo" style="margin-top:14px;">Pedidos</div>
+
+<div class="grid">
+  <div class="card-stat viagem">
+    <div class="numero" id="numViagens">0</div>
+    <div class="rotulo">Para Viagem</div>
+  </div>
+</div>
+
+<div id="ultimaAtt">Aguardando dados...</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+
+  socket.on('connect', () => {
+    document.getElementById('statusConexao').textContent = 'Conectado';
+    document.getElementById('statusConexao').className = 'ok';
+  });
+  socket.on('disconnect', () => {
+    document.getElementById('statusConexao').textContent = 'Sem conexao';
+    document.getElementById('statusConexao').className = 'erro';
+  });
+
+  // Recebe estado completo ao conectar
+  socket.on('estado_inicial', d => { if (d.contador) atualizar(d.contador); });
+
+  // Atualiza quando um pedido é finalizado
+  socket.on('pedido_removido', d => { if (d.contador) atualizar(d.contador); });
+
+  function atualizar(c) {
+    const total = (c.inteiros || 0) + (c.metades || 0);
+    setNumero('numInteiros', c.inteiros || 0);
+    setNumero('numMetades',  c.metades  || 0);
+    setNumero('numTotal',    total);
+    setNumero('numViagens',  c.viagens  || 0);
+
+    const h = new Date().toLocaleTimeString('pt-BR');
+    document.getElementById('ultimaAtt').textContent = `Ultima atualizacao: ${h}`;
+  }
+
+  // Anima o número ao mudar (breve efeito de pulso)
+  function setNumero(id, valor) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const atual = parseInt(el.textContent, 10);
+    if (atual === valor) return;
+    el.textContent = valor;
+    el.classList.add('pulsar');
+    setTimeout(() => el.classList.remove('pulsar'), 250);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>KDS</title>
+  <style>
+    :root {
+      --bg:       #0f1117;
+      --bg2:      #1a1d27;
+      --bg3:      #242838;
+      --border:   #2d3148;
+      --text:     #f0f2f8;
+      --muted:    #6b7080;
+      --orange:   #f97316;
+      --orange-d: #7c2d12;
+      --green:    #22c55e;
+      --green-d:  #14532d;
+      --purple:   #a855f7;
+      --purple-d: #3b1d6e;
+      --red:      #ef4444;
+      --yellow:   #f59e0b;
+      --r:        14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--text); overflow: hidden;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    button { font-family: inherit; cursor: pointer; }
+    .screen { display: none; height: 100dvh; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* ROLE */
+    #s-role { align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 0%, #1e2540 0%, var(--bg) 70%); }
+    .logo { font-size: 2.8rem; font-weight: 900; letter-spacing: -1px; margin-bottom: 6px; }
+    .logo span { color: var(--orange); }
+    .tagline { color: var(--muted); font-size: .95rem; margin-bottom: 48px; }
+    .role-cards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; padding: 0 24px; }
+    .role-card { background: var(--bg2); border: 2px solid var(--border); border-radius: 20px; padding: 36px 40px; text-align: center; cursor: pointer; transition: border-color .2s, transform .15s; min-width: 190px; }
+    .role-card:hover { border-color: var(--orange); }
+    .role-card:active { transform: scale(.96); }
+    .role-card .rc-icon { font-size: 3.2rem; display: block; margin-bottom: 14px; }
+    .role-card .rc-label { font-size: 1.15rem; font-weight: 800; }
+    .role-card .rc-sub { font-size: .82rem; color: var(--muted); margin-top: 4px; }
+
+    /* HEADER */
+    .hdr { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg2); border-bottom: 1px solid var(--border); flex-shrink: 0; min-height: 52px; }
+    .hdr-title { font-size: 1rem; font-weight: 700; }
+    .btn-back { background: none; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 8px; font-size: .85rem; }
+
+    /* KDS */
+    #s-kds { background: var(--bg); }
+    .kds-body { flex: 1; display: flex; overflow: hidden; gap: 1px; background: var(--border); }
+    .kds-col { flex: 1; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
+    .col-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; flex-shrink: 0; }
+    .col-head.preparing { background: var(--orange-d); color: var(--orange); }
+    .col-head.ready     { background: var(--green-d);  color: var(--green);  }
+    .col-head .pill { background: rgba(255,255,255,.12); border-radius: 20px; padding: 2px 10px; }
+    .col-scroll { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Cards */
+    .card { background: var(--bg2); border-radius: var(--r); padding: 14px 14px 10px; border: 2px solid transparent; user-select: none; }
+    .col-preparing .card { border-color: #3d1a0a; }
+    .col-ready .card     { border-color: #0a2d18; }
+    .card-name { font-size: 1.5rem; font-weight: 900; line-height: 1.15; margin-bottom: 6px; }
+    .card-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; min-height: 1.4em; }
+    .item-tag { background: var(--orange-d); color: var(--orange); border-radius: 6px; padding: 2px 9px; font-size: .9rem; font-weight: 900; }
+    .size-tag { font-size: .85rem; color: var(--muted); font-weight: 700; }
+    .card-row { display: flex; align-items: center; justify-content: space-between; }
+    .card-time { font-size: 1rem; font-weight: 700; color: var(--muted); }
+    .card-time.warn   { color: var(--yellow); }
+    .card-time.urgent { color: var(--red); }
+    .btn-card { border: none; border-radius: 8px; padding: 9px 16px; font-size: .85rem; font-weight: 800; cursor: pointer; }
+    .btn-card:active { opacity: .75; }
+    .btn-pronto   { background: var(--orange); color: #fff; }
+    .btn-entregue { background: var(--green);  color: #fff; }
+    .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; color: #2d3148; gap: 8px; padding: 32px; text-align: center; }
+    .empty .e-icon { font-size: 2.4rem; }
+    .empty .e-msg  { font-size: .88rem; }
+
+    /* FAB */
+    .fab-ret { position: fixed; bottom: 18px; right: 18px; background: var(--purple); color: #fff; border: none; border-radius: 50px; padding: 13px 20px; font-size: .9rem; font-weight: 800; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 24px rgba(168,85,247,.4); z-index: 100; transition: transform .15s; }
+    .fab-ret:active { transform: scale(.95); }
+    .fab-badge { background: #fff; color: var(--purple); border-radius: 50%; width: 22px; height: 22px; font-size: .75rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+
+    /* OVERLAYS */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 200; align-items: flex-end; }
+    .overlay.open { display: flex; }
+    .sheet { background: var(--bg2); border-radius: 22px 22px 0 0; width: 100%; max-height: 85dvh; display: flex; flex-direction: column; animation: up .25s ease; }
+    @keyframes up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-head { padding: 18px 18px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .sheet-title { font-size: 1.05rem; font-weight: 800; color: var(--purple); }
+    .btn-close { background: var(--bg3); border: none; color: var(--muted); width: 30px; height: 30px; border-radius: 50%; font-size: .95rem; display: flex; align-items: center; justify-content: center; }
+    .sheet-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* KDS retirada cards */
+    .ret-card { background: var(--bg); border: 2px solid var(--purple-d); border-radius: var(--r); padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .ret-info { display: flex; align-items: center; gap: 12px; }
+    .ret-item-box { font-size: 1.3rem; font-weight: 900; color: var(--orange); }
+    .ret-size-box { font-size: 1rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .ret-name { font-size: 1.1rem; font-weight: 800; }
+    .btn-retirado { background: var(--purple); color: #fff; border: none; border-radius: 10px; padding: 11px 16px; font-size: .9rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+    .btn-retirado:active { opacity: .85; }
+
+    /* CAIXA */
+    #s-caixa { overflow: hidden; }
+    .caixa-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 18px; padding-bottom: 90px; }
+    .fgroup label { display: block; font-size: .75rem; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; }
+    .fgroup input[type=text] { width: 100%; background: var(--bg2); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; color: var(--text); font-size: 1rem; outline: none; transition: border-color .15s; }
+    .fgroup input[type=text]:focus { border-color: var(--orange); }
+    .fgroup input[type=text]::placeholder { color: #3d4258; }
+
+    /* Item buttons */
+    .quick-grid { display: flex; gap: 10px; }
+    .q-item { flex: 1; background: var(--bg); border: 2px solid var(--border); border-radius: 14px; padding: 22px 8px; font-size: 1.15rem; font-weight: 900; color: var(--muted); text-align: center; transition: all .12s; }
+    .q-item:active { opacity: .8; }
+    .q-item.sel { border-color: var(--orange); background: var(--orange-d); color: var(--orange); }
+
+    /* P/M */
+    .size-toggle { display: flex; gap: 10px; }
+    .size-btn { flex: 1; padding: 18px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg2); color: var(--muted); font-size: 1.3rem; font-weight: 900; transition: all .15s; }
+    .size-btn.sel { border-color: var(--green); background: var(--green-d); color: var(--green); }
+    .size-btn:active { opacity: .8; }
+
+    /* Send */
+    .btn-send { background: var(--orange); color: #fff; border: none; border-radius: 14px; padding: 18px; font-size: 1.05rem; font-weight: 900; width: 100%; transition: all .15s; }
+    .btn-send:active { transform: scale(.98); background: #e06010; }
+    .btn-send:disabled { background: var(--bg3); color: var(--muted); cursor: default; }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(12px); background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 11px 20px; font-size: .88rem; z-index: 999; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; white-space: nowrap; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    @media (max-width: 500px) { .card-name { font-size: 1.1rem; } .role-card { min-width: 150px; padding: 28px 24px; } }
+  </style>
+</head>
+<body>
+
+<!-- ROLE -->
+<div id="s-role" class="screen active">
+  <div class="logo">KD<span>S</span></div>
+  <div class="tagline">Sistema de Pedidos da Cozinha</div>
+  <div class="role-cards">
+    <div class="role-card" onclick="enterKDS()">
+      <span class="rc-icon">&#x1F5A5;</span>
+      <div class="rc-label">Cozinha / KDS</div>
+      <div class="rc-sub">Tablet da cozinha</div>
+    </div>
+    <div class="role-card" onclick="enterCaixa()">
+      <span class="rc-icon">&#x1F4F1;</span>
+      <div class="rc-label">Caixa</div>
+      <div class="rc-sub">Lancar pedidos</div>
+    </div>
+  </div>
+</div>
+
+<!-- KDS -->
+<div id="s-kds" class="screen">
+  <div class="hdr">
+    <button class="btn-back" onclick="goBack()">&larr; Voltar</button>
+    <span class="hdr-title">Cozinha</span>
+    <span id="kds-clock" style="font-size:.82rem;color:var(--muted)"></span>
+  </div>
+  <div class="kds-body">
+    <div class="kds-col col-preparing">
+      <div class="col-head preparing"><span>Em Preparo</span><span class="pill" id="cnt-prep">0</span></div>
+      <div class="col-scroll" id="cards-prep"></div>
+    </div>
+    <div class="kds-col col-ready">
+      <div class="col-head ready"><span>Pronto</span><span class="pill" id="cnt-ready">0</span></div>
+      <div class="col-scroll" id="cards-ready"></div>
+    </div>
+  </div>
+  <button class="fab-ret" onclick="openSheet()">
+    &#x1F6CD; Retirada <span class="fab-badge" id="fab-cnt">0</span>
+  </button>
+</div>
+
+<!-- MODAL RETIRADA KDS -->
+<div class="overlay" id="overlay-kds" onclick="closeSheetOuter(event)">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">&#x1F6CD; Pedidos para Retirada</span>
+      <button class="btn-close" onclick="closeSheet()">&times;</button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<!-- CAIXA -->
+<div id="s-caixa" class="screen">
+  <div class="hdr">
+    <button class="btn-back" onclick="goBack()">&larr; Voltar</button>
+    <span class="hdr-title">Novo Pedido</span>
+    <span></span>
+  </div>
+  <div class="caixa-body">
+    <div class="fgroup">
+      <label>Nome / Mesa</label>
+      <input type="text" id="f-nome" placeholder="Ex: Joao, Mesa 5..." autocomplete="off" autocorrect="off" autocapitalize="words">
+    </div>
+    <div class="fgroup">
+      <label>Item</label>
+      <div class="quick-grid" id="quick-grid"></div>
+    </div>
+    <button class="btn-send" id="btn-send" onclick="submitOrder()">Enviar Pedido &rarr;</button>
+  </div>
+  <button class="fab-ret" onclick="openRetCaixa()">&#x1F6CD; Retirada</button>
+</div>
+
+<!-- MODAL RETIRADA CAIXA -->
+<div class="overlay" id="overlay-ret" onclick="closeRetOuter(event)">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">&#x1F6CD; Pedido Retirada</span>
+      <button class="btn-close" onclick="closeRetCaixa()">&times;</button>
+    </div>
+    <div class="sheet-body" style="gap:16px">
+      <div class="fgroup">
+        <label>Nome</label>
+        <input type="text" id="ret-nome" placeholder="Nome do cliente..." autocomplete="off" autocapitalize="words">
+      </div>
+      <div class="fgroup">
+        <label>Item</label>
+        <div class="quick-grid" id="ret-item-grid"></div>
+      </div>
+      <div class="fgroup">
+        <label>Tamanho</label>
+        <div class="size-toggle">
+          <button class="size-btn" id="rsz-P" onclick="selectRetSize('P')">P</button>
+          <button class="size-btn" id="rsz-M" onclick="selectRetSize('M')">M</button>
+        </div>
+      </div>
+      <button class="btn-send" id="btn-ret-send" onclick="submitRetirada()">Enviar Retirada &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+var orders  = [];
+var item    = '';
+var retItem = '';
+var retSize = '';
+var socket  = null;
+var clockInterval = null;
+var timerInterval = null;
+
+var QUICK     = ['P', 'I', '1/2P'];
+var RET_QUICK = ['S/P', 'S/C', 'S/B'];
+
+function connectSocket() {
+  if (socket) return;
+  socket = io();
+  socket.on('orders:init',  function(data) { orders = data; render(); });
+  socket.on('order:new',    function(o)    { orders.push(o); render(); beep(); toast('Novo: ' + o.nome); });
+  socket.on('order:update', function(o)    { var i = orders.findIndex(function(x){return x.id===o.id;}); if(i>=0)orders[i]=o; render(); });
+  socket.on('order:remove', function(id)   { orders = orders.filter(function(o){return o.id!==id;}); render(); });
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+}
+
+function goBack() {
+  showScreen('s-role');
+  clearInterval(clockInterval); clearInterval(timerInterval);
+  clockInterval = timerInterval = null;
+}
+
+function enterKDS() {
+  showScreen('s-kds'); connectSocket(); startClock();
+  timerInterval = setInterval(render, 15000);
+}
+
+function enterCaixa() {
+  showScreen('s-caixa'); connectSocket(); buildQuick();
+  setTimeout(function(){ document.getElementById('f-nome').focus(); }, 300);
+}
+
+function render() {
+  var prep     = orders.filter(function(o){return o.status==='preparando';});
+  var ready    = orders.filter(function(o){return o.status==='pronto';});
+  var retReady = ready.filter(function(o){return o.tipo==='retirada';});
+  document.getElementById('cnt-prep').textContent  = prep.length;
+  document.getElementById('cnt-ready').textContent = ready.length;
+  document.getElementById('fab-cnt').textContent   = retReady.length;
+  renderCol('cards-prep',  prep,  'pronto');
+  renderCol('cards-ready', ready, 'entregue');
+  renderSheet(retReady);
+}
+
+function renderCol(cid, list, nextStatus) {
+  var el = document.getElementById(cid);
+  if (!list.length) {
+    var icon = nextStatus==='pronto' ? '&#9989;' : '&#9203;';
+    var msg  = nextStatus==='pronto' ? 'Nenhum pedido em preparo' : 'Nenhum pedido pronto';
+    el.innerHTML = '<div class="empty"><div class="e-icon">'+icon+'</div><div class="e-msg">'+msg+'</div></div>';
+    return;
+  }
+  var isReady = nextStatus==='entregue';
+  el.innerHTML = list.map(function(o) {
+    var e  = elapsed(o.criadoEm);
+    var tc = e.mins>=15?'urgent':e.mins>=8?'warn':'';
+    var mi = o.item ? '<span class="item-tag">'+esc(o.item)+'</span>' : '';
+    var ms = o.size ? '<span class="size-tag">'+esc(o.size)+'</span>' : '';
+    var bc = isReady ? 'btn-card btn-entregue' : 'btn-card btn-pronto';
+    var bl = isReady ? 'Entregue &#10003;' : 'Pronto &#10003;';
+    return '<div class="card"><div class="card-name">'+esc(o.nome)+'</div><div class="card-meta">'+mi+ms+'</div><div class="card-row"><span class="card-time '+tc+'">'+e.label+'</span><button class="'+bc+'" onclick="advance('+o.id+',\''+nextStatus+'\')">'+bl+'</button></div></div>';
+  }).join('');
+}
+
+function renderSheet(list) {
+  var el = document.getElementById('sheet-body');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty"><div class="e-icon">&#x1F6CD;</div><div class="e-msg">Nenhum pedido de retirada pronto</div></div>';
+    return;
+  }
+  el.innerHTML = list.map(function(o) {
+    return '<div class="ret-card"><div class="ret-info"><div><div class="ret-item-box">'+(o.item?esc(o.item):'&mdash;')+'</div>'+(o.size?'<div class="ret-size-box">'+esc(o.size)+'</div>':'')+'</div><div class="ret-name">'+esc(o.nome)+'</div></div><button class="btn-retirado" onclick="advance('+o.id+',\'entregue\')">Retirado &#10003;</button></div>';
+  }).join('');
+}
+
+function advance(id, status) {
+  if (status==='entregue') {
+    fetch('/api/orders/'+id, {method:'DELETE'});
+  } else {
+    fetch('/api/orders/'+id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({status:status})});
+  }
+}
+
+function openSheet()  { document.getElementById('overlay-kds').classList.add('open'); }
+function closeSheet() { document.getElementById('overlay-kds').classList.remove('open'); }
+function closeSheetOuter(e) { if(e.target===document.getElementById('overlay-kds'))closeSheet(); }
+
+function buildQuick() {
+  document.getElementById('quick-grid').innerHTML = QUICK.map(function(q,i){
+    return '<button class="q-item" id="qi-'+i+'" onclick="selectItem('+i+')">'+q+'</button>';
+  }).join('');
+  document.getElementById('ret-item-grid').innerHTML = RET_QUICK.map(function(q,i){
+    return '<button class="q-item" id="ri-'+i+'" onclick="selectRetItem('+i+')">'+q+'</button>';
+  }).join('');
+}
+
+function selectItem(idx) {
+  var val = QUICK[idx];
+  item = item===val ? '' : val;
+  QUICK.forEach(function(_,i){ document.getElementById('qi-'+i).className='q-item'+(item===QUICK[i]?' sel':''); });
+}
+
+function submitOrder() {
+  var nome = document.getElementById('f-nome').value.trim();
+  if (!nome) { document.getElementById('f-nome').focus(); toast('Digite o nome'); return; }
+  var btn = document.getElementById('btn-send');
+  btn.disabled=true; btn.textContent='Enviando...';
+  fetch('/api/orders', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nome:nome,tipo:'local',item:item})})
+    .then(function() {
+      document.getElementById('f-nome').value='';
+      item='';
+      QUICK.forEach(function(_,i){ document.getElementById('qi-'+i).className='q-item'; });
+      btn.disabled=false; btn.textContent='Enviar Pedido →';
+      toast('Pedido enviado! ✓');
+      document.getElementById('f-nome').focus();
+    });
+}
+
+function openRetCaixa() {
+  document.getElementById('overlay-ret').classList.add('open');
+  setTimeout(function(){ document.getElementById('ret-nome').focus(); }, 300);
+}
+function closeRetCaixa() { document.getElementById('overlay-ret').classList.remove('open'); }
+function closeRetOuter(e) { if(e.target===document.getElementById('overlay-ret'))closeRetCaixa(); }
+
+function selectRetItem(idx) {
+  var val = RET_QUICK[idx];
+  retItem = retItem===val ? '' : val;
+  RET_QUICK.forEach(function(_,i){ document.getElementById('ri-'+i).className='q-item'+(retItem===RET_QUICK[i]?' sel':''); });
+}
+
+function selectRetSize(s) {
+  retSize = retSize===s ? '' : s;
+  ['P','M'].forEach(function(v){ document.getElementById('rsz-'+v).className='size-btn'+(retSize===v?' sel':''); });
+}
+
+function submitRetirada() {
+  var nome = document.getElementById('ret-nome').value.trim();
+  if (!nome) { document.getElementById('ret-nome').focus(); toast('Digite o nome'); return; }
+  var btn = document.getElementById('btn-ret-send');
+  btn.disabled=true; btn.textContent='Enviando...';
+  fetch('/api/orders', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nome:nome,tipo:'retirada',item:retItem,size:retSize})})
+    .then(function() {
+      document.getElementById('ret-nome').value='';
+      retItem=''; retSize='';
+      RET_QUICK.forEach(function(_,i){ document.getElementById('ri-'+i).className='q-item'; });
+      ['P','M'].forEach(function(v){ document.getElementById('rsz-'+v).className='size-btn'; });
+      btn.disabled=false; btn.textContent='Enviar Retirada →';
+      closeRetCaixa();
+      toast('Retirada enviada! ✓');
+    });
+}
+
+function elapsed(ts) {
+  var mins = Math.floor((Date.now()-ts)/60000);
+  return { mins:mins, label: mins<1?'agora':mins===1?'1 min':mins+' min' };
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function toast(msg) {
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(function(){el.classList.remove('show');},2500);
+}
+
+function beep() {
+  try {
+    var ctx=new(window.AudioContext||window.webkitAudioContext)();
+    var osc=ctx.createOscillator(); var g=ctx.createGain();
+    osc.connect(g); g.connect(ctx.destination);
+    osc.frequency.value=880; osc.type='sine';
+    g.gain.setValueAtTime(0.25,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.5);
+    osc.start(); osc.stop(ctx.currentTime+0.5);
+  } catch(e){}
+}
+
+function startClock() {
+  var el=document.getElementById('kds-clock');
+  function tick(){el.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+  tick(); clockInterval=setInterval(tick,30000);
+}
+
+document.addEventListener('keydown',function(e){
+  if(document.getElementById('s-caixa').classList.contains('active')){
+    if(e.key==='Enter'&&e.target.id==='f-nome'){document.getElementById('btn-send').click();e.preventDefault();}
+    if(e.key==='Enter'&&e.target.id==='ret-nome'){document.getElementById('btn-ret-send').click();e.preventDefault();}
+  }
+});
+</script>
+</body>
+</html>
